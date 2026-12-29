@@ -75,10 +75,15 @@ fi
 rm -f "$MANAGED/RDTrainerMac.dll" "$MANAGED/0Harmony.dll"
 echo "removed RDTrainerMac.dll + 0Harmony.dll"
 
-# 移除安装时装进用户字体目录的中文字体
-if [ -f "$FONT_DIR/NotoSansSC-Regular.otf" ]; then
-  rm -f "$FONT_DIR/NotoSansSC-Regular.otf"
-  command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
-  echo "removed Noto Sans SC font"
+# 只清理本安装器放入的副本；旧安装、用户自己的字体和随后替换的文件均保留。
+FONT_PATH="$FONT_DIR/NotoSansSC-Regular.otf"
+FONT_MARK="$FONT_DIR/.rdtrainer-noto-sc.cksum"
+if [ -f "$FONT_MARK" ] && [ ! -L "$FONT_MARK" ]; then
+  if [ -f "$FONT_PATH" ] && [ ! -L "$FONT_PATH" ] && [ "$(cksum < "$FONT_PATH")" = "$(cat "$FONT_MARK")" ]; then
+    rm -f "$FONT_PATH"
+    command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
+    echo "removed Noto Sans SC font"
+  fi
+  rm -f "$FONT_MARK"
 fi
 echo "Done — 游戏已还原为原版。"

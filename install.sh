@@ -142,8 +142,18 @@ dotnet run -c Release --project "$HERE/mac/Patcher/Patcher.csproj" -- \
 FONT_SRC="$HERE/fonts/NotoSansSC-Regular.otf"
 if [ -f "$FONT_SRC" ]; then
   mkdir -p "$FONT_DIR"
-  cp -f "$FONT_SRC" "$FONT_DIR/NotoSansSC-Regular.otf"
-  echo "==> 已复制中文字体 Noto Sans SC -> $FONT_DIR"
+  FONT_PATH="$FONT_DIR/NotoSansSC-Regular.otf"
+  FONT_MARK="$FONT_DIR/.rdtrainer-noto-sc.cksum"
+  # macOS 和 Linux 都可能已有同名字体，安装器不能接管用户的文件。
+  if [ -e "$FONT_PATH" ] || [ -L "$FONT_PATH" ]; then
+    echo "==> 已存在同名字体，保留 $FONT_PATH"
+  elif [ -e "$FONT_MARK" ] || [ -L "$FONT_MARK" ]; then
+    echo "WARN: 字体安装标记已存在，请检查 $FONT_MARK。" >&2
+  else
+    cp "$FONT_SRC" "$FONT_PATH"
+    cksum < "$FONT_PATH" > "$FONT_MARK"
+    echo "==> 已复制中文字体 Noto Sans SC -> $FONT_DIR"
+  fi
   if [ "$OS" = Linux ]; then
     if ! command -v fc-cache >/dev/null || ! fc-cache -f "$FONT_DIR" >/dev/null; then
       echo "WARN: 无法刷新字体缓存，请确认已安装 fontconfig，再运行 fc-cache -f。" >&2
