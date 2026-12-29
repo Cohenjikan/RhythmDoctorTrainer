@@ -15,7 +15,7 @@ case "$OS" in
   Linux)
     GAME_SUBPATH="Rhythm Doctor_Data/Managed"
     GAME_PROC="Rhythm Doctor.x86_64"
-    FONT_DIR="$HOME/.local/share/fonts"
+    FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
     STEAM_ROOTS=(
       "$HOME/.local/share/Steam"
       "$HOME/.steam/steam"

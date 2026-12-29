@@ -37,7 +37,7 @@ case "$OS" in
     GAME_SUBPATH="Rhythm Doctor_Data/Managed"
     GAME_PROC="Rhythm Doctor.x86_64"
     PLAYER_LOG="$HOME/.config/unity3d/7th Beat Games/Rhythm Doctor/Player.log"
-    FONT_DIR="$HOME/.local/share/fonts"   # 用户级字体目录，装完用 fc-cache 刷新
+    FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"   # 用户级字体目录，装完用 fc-cache 刷新
     # 原生 Steam、~/.steam 软链、以及 Flatpak 版 Steam 的常见安装根
     STEAM_ROOTS=(
       "$HOME/.local/share/Steam"
@@ -143,8 +143,17 @@ FONT_SRC="$HERE/fonts/NotoSansSC-Regular.otf"
 if [ -f "$FONT_SRC" ]; then
   mkdir -p "$FONT_DIR"
   cp -f "$FONT_SRC" "$FONT_DIR/NotoSansSC-Regular.otf"
-  command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
-  echo "==> 已安装中文字体 Noto Sans SC -> $FONT_DIR"
+  echo "==> 已复制中文字体 Noto Sans SC -> $FONT_DIR"
+  if [ "$OS" = Linux ]; then
+    if ! command -v fc-cache >/dev/null || ! fc-cache -f "$FONT_DIR" >/dev/null; then
+      echo "WARN: 无法刷新字体缓存，请确认已安装 fontconfig，再运行 fc-cache -f。" >&2
+    fi
+    family="$(fc-match -f '%{family}' 'Noto Sans SC:lang=zh-cn' 2>/dev/null || true)"
+    case ",$family," in
+      *",Noto Sans SC,"*) echo "==> fontconfig 已识别 Noto Sans SC" ;;
+      *) echo "WARN: 未匹配到 Noto Sans SC（实际：${family:-未检测到}）。请检查字体目录及 Steam 运行环境。" >&2 ;;
+    esac
+  fi
 else
   echo "WARN: 未找到随附字体 $FONT_SRC，跳过；菜单中文将回退到系统已有的中文字体。"
 fi

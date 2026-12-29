@@ -261,3 +261,7 @@ dotnet build src/RDTrainer.csproj -c Release -p:GameDir="你的\Rhythm Doctor"
 <br>
 如果它帮你录到了完美一遍，给个 Star 吧 · <a href="https://github.com/Cohenjikan/RhythmDoctorTrainer">github.com/Cohenjikan/RhythmDoctorTrainer</a>
 </div>
+
+### Linux 菜单显示方框
+
+彻底退出游戏后重新安装。脚本将随包字体复制到 `${XDG_DATA_HOME:-$HOME/.local/share}/fonts` 并检查字体缓存。用启动 Steam 的同一用户执行 `fc-match -f '%{family}\n' 'Noto Sans SC:lang=zh-cn'`，结果应含 `Noto Sans SC`。缺少命令时请安装发行版提供的 fontconfig，运行 `fc-cache -f` 后重启 Steam。若通过 Flatpak 运行 Steam，还需在相应沙箱内检查字体可见性。最后在游戏内打开菜单，核对中文标题和按钮。报告问题时请附发行版、Steam 安装方式和字体检查结果。
